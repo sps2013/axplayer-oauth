@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>正在返回 JTPlayer…</title>
+<style>
+  html,body{height:100%;margin:0;background:#0b0b0c;color:#f5f5f7;
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+    display:flex;align-items:center;justify-content:center;text-align:center}
+  .box{padding:32px}
+  .spin{width:34px;height:34px;margin:0 auto 18px;border-radius:50%;
+    border:3px solid rgba(255,255,255,.18);border-top-color:#f5f5f7;
+    animation:r .9s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+  .tip{color:#9a9aa0;font-size:14px;margin-top:10px}
+  .err{color:#ff6b6b}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="spin"></div>
+  <div id="title">正在返回 JTPlayer…</div>
+  <div class="tip" id="tip">如果没有自动跳转，请手动回到 App。</div>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var code = q.get('code') || q.get('auth_code');
+  var state = q.get('state') || '';
+  var err = q.get('error') || q.get('error_description');
+
+  if (err) {
+    document.getElementById('title').textContent = '授权未完成';
+    document.getElementById('title').className = 'err';
+    document.getElementById('tip').textContent = decodeURIComponent(err);
+    return;
+  }
+  if (!code) {
+    document.getElementById('title').textContent = '缺少授权码';
+    document.getElementById('tip').textContent = '请从 App 里重新发起授权。';
+    return;
+  }
+  var target = 'axplayer://oauth?code=' + encodeURIComponent(code);
+  if (state) target += '&state=' + encodeURIComponent(state);
+  // 先尝试唤起 App，1.2 秒后仍未离开页面则回退为手动链接
+  location.replace(target);
+  setTimeout(function () {
+    document.getElementById('title').textContent = '请手动返回';
+    document.getElementById('tip').innerHTML =
+      '<a style="color:#0a84ff" href="' + target + '">点这里回到 JTPlayer</a>';
+  }, 1200);
+})();
+</script>
+</body>
+</html>
